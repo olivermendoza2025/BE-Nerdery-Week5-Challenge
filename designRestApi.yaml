@@ -1,0 +1,368 @@
+openapi: 3.0.0
+
+info:
+  title: Store Application
+  version: 1.0.0
+  description: RAVN training program
+
+paths:
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: retrieve all categories
+      responses:
+        '200':
+          description: all categories
+
+  /products:
+    get:
+      tags:
+        - Products
+      summary: retrieve all products
+      responses:
+        '200':
+          description: all products
+    post:
+      tags:
+        - Products
+      summary: create a product (Manager only)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                category_id:
+                  type: integer
+                stock:
+                  type: integer
+                  minimum: 0
+      responses:
+        '201':
+          description: product was created
+
+  /products/{id}:
+    put:
+      tags:
+        - Products
+      summary: update a product (Manager only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                stock:
+                  type: integer
+      responses:
+        '200':
+          description: product was updated
+    delete:
+      tags:
+        - Products
+      summary: delete a product (Manager only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: product was deleted
+          
+  /products/category/{category_id}:
+    get:
+      tags:
+        - Products
+      summary: Search products by category
+      parameters:
+        - in: path
+          name: category_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Products by category
+
+  /cart:
+    get:
+      tags:
+        - Cart
+      summary: View user's shopping cart
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User cart
+
+  /cart/items:
+    post:
+      tags:
+        - Cart
+      summary: Add product to cart
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                quantity:
+                  type: integer
+      responses:
+        '201':
+          description: Added
+
+  /cart/items/{id}:
+    patch:
+      tags:
+        - Cart
+      summary: Update item quantity in cart
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+      responses:
+        '200':
+          description: Updated
+
+    delete:
+      tags:
+        - Cart
+      summary: Remove item from cart
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Removed
+
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: Get user's orders (paginated)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User orders
+
+    post:
+      tags:
+        - Orders
+      summary: Create order from cart items (Client only)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Created
+
+  /orders/{id}:
+    get:
+      tags:
+        - Orders
+      summary: Get order details and items
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order details
+
+  /products/{id}/like:
+    post:
+      tags:
+        - Likes
+      summary: Like a product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Liked
+
+    delete:
+      tags:
+        - Likes
+      summary: Unlike a product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Unliked
+
+  /auth/signup:
+    post:
+      tags:
+        - Auth
+      summary: Register new user (Manager or Client)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                role:
+                  type: string
+                  enum: [MANAGER, CLIENT]
+      responses:
+        '201':
+          description: User created
+
+  /auth/signin:
+    post:
+      tags:
+        - Auth
+      summary: Login and get JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+
+  /auth/signout:
+    post:
+      tags:
+        - Auth
+      summary: Logout user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Signed out
+
+  /auth/forgot-password:
+    post:
+      tags:
+        - Auth
+      summary: Request password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+      responses:
+        '200':
+          description: Reset link sent
+
+  /auth/reset-password:
+    post:
+      tags:
+        - Auth
+      summary: Reset password with token from email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                new_password:
+                  type: string
+      responses:
+        '200':
+          description: Password reset
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

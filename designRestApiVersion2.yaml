@@ -1,0 +1,825 @@
+openapi: 3.0.0
+
+info:
+  title: Store Application
+  version: 1.0.0
+  description: RAVN training program
+
+paths:
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: retrieve all categories
+      responses:
+        '200':
+          description: List of all categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    category_id:
+                      type: integer
+                      description: Unique category identifier
+                      example: 1
+                    name:
+                      type: string
+                      description: Category name
+                      example: "Crew Necks"
+
+  /products:
+    get:
+      tags:
+        - Products
+      summary: retrieve all products
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+          description: Page number
+          example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Items per page
+          example: 10
+      responses:
+        '200':
+          description: Paginated list of products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+                    example: 1
+                  limit:
+                    type: integer
+                    example: 10
+                  total:
+                    type: integer
+                    example: 50
+                  totalPages:
+                    type: integer
+                    example: 5
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        product_id:
+                          type: integer
+                          example: 1
+                        category_id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: "Classic T-Shirt"
+                        price:
+                          type: number
+                          example: 25.00
+                        stock:
+                          type: integer
+                          example: 200
+                        created_by:
+                          type: integer
+                          example: 1
+                        is_active:
+                          type: boolean
+                          example: true
+                        description:
+                          type: string
+                          example: "Classic crew neck T-shirt, 100% cotton, soft and comfortable"
+                        created_at:
+                          type: string
+                          format: date-time
+                          example: "2026-01-15T10:30:00Z"
+                        updated_at:
+                          type: string
+                          format: date-time
+                          example: "2026-02-01T14:22:00Z"
+    post:
+      tags:
+        - Products
+      summary: create a product (Manager only)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Product name
+                  example: "Classic T-Shirt"
+                price:
+                  type: number
+                  description: Product price
+                  example: 25.00
+                category_id:
+                  type: integer
+                  description: Category ID for the product
+                  example: 1
+                size:
+                  type: string
+                  description: Size of the product variant
+                  example: "S"
+                color:
+                  type: string
+                  description: Color of the product variant
+                  example: "Red"
+                stock:
+                  type: integer
+                  minimum: 0
+                  description: Stock quantity for this variant
+                  example: 50
+      responses:
+        '201':
+          description: Product created successfully with initial variant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product_id:
+                    type: integer
+                    example: 5
+                  name:
+                    type: string
+                    example: "Classic T-Shirt"
+                  price:
+                    type: number
+                    example: 25.00
+                  category_id:
+                    type: integer
+                    example: 1
+                  created_by:
+                    type: integer
+                    example: 1
+                  is_active:
+                    type: boolean
+                    example: true
+                  description:
+                    type: string
+                    example: "Classic crew neck T-shirt, 100% cotton, soft and comfortable"
+                  created_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T12:00:00Z"
+                  updated_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T12:00:00Z"
+                  variant:
+                    type: object
+                    properties:
+                      variant_id:
+                        type: integer
+                        example: 1
+                      size:
+                        type: string
+                        example: "S"
+                      color:
+                        type: string
+                        example: "Red"
+                      stock:
+                        type: integer
+                        example: 50
+
+  /products/{id}:
+    put:
+      tags:
+        - Products
+      summary: update a product and its variant (Manager only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Product name
+                  example: "Premium T-Shirt"
+                price:
+                  type: number
+                  description: Product price
+                  example: 30.00
+                category_id:
+                  type: integer
+                  description: Category ID for the product
+                  example: 1
+                size:
+                  type: string
+                  description: Updated variant size
+                  example: "M"
+                color:
+                  type: string
+                  description: Updated variant color
+                  example: "Blue"
+                stock:
+                  type: integer
+                  description: Updated variant stock
+                  example: 75
+      responses:
+        '200':
+          description: Product and variant updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product_id:
+                    type: integer
+                    example: 5
+                  name:
+                    type: string
+                    example: "Premium T-Shirt"
+                  price:
+                    type: number
+                    example: 30.00
+                  category_id:
+                    type: integer
+                    example: 1
+                  created_by:
+                    type: integer
+                    example: 1
+                  is_active:
+                    type: boolean
+                    example: true
+                  description:
+                    type: string
+                    example: "Premium crew neck T-shirt, 100% cotton, soft and comfortable"
+                  created_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T12:00:00Z"
+                  updated_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-06T14:30:00Z"
+                  variant:
+                    type: object
+                    properties:
+                      variant_id:
+                        type: integer
+                        example: 1
+                      size:
+                        type: string
+                        example: "M"
+                      color:
+                        type: string
+                        example: "Blue"
+                      stock:
+                        type: integer
+                        example: 75
+    delete:
+      tags:
+        - Products
+      summary: delete a product (Manager only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: product was deleted
+
+  /cart:
+    get:
+      tags:
+        - Cart
+      summary: View user's shopping cart
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User's cart with items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cart_id:
+                    type: integer
+                    example: 1
+                  user_id:
+                    type: integer
+                    example: 2
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        cart_item_id:
+                          type: integer
+                          example: 1
+                        product_id:
+                          type: integer
+                          example: 5
+                        product_name:
+                          type: string
+                          example: "Classic T-Shirt"
+                        price:
+                          type: number
+                          example: 25.00
+                        quantity:
+                          type: integer
+                          example: 2
+                        subtotal:
+                          type: number
+                          example: 50.00
+                  total:
+                    type: number
+                    example: 50.00
+
+  /cart/items:
+    post:
+      tags:
+        - Cart
+      summary: Add product to cart
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+              properties:
+                product_id:
+                  type: integer
+                  example: 5
+                quantity:
+                  type: integer
+                  example: 2
+      responses:
+        '201':
+          description: Product added to cart
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cart_item_id:
+                    type: integer
+                    example: 1
+                  product_id:
+                    type: integer
+                    example: 5
+                  product_name:
+                    type: string
+                    example: "Classic T-Shirt"
+                  quantity:
+                    type: integer
+                    example: 2
+                  subtotal:
+                    type: number
+                    example: 50.00
+
+  /cart/items/{id}:
+    patch:
+      tags:
+        - Cart
+      summary: Update item quantity in cart
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - quantity
+              properties:
+                quantity:
+                  type: integer
+                  example: 3
+      responses:
+        '200':
+          description: Cart item updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cart_item_id:
+                    type: integer
+                    example: 1
+                  product_id:
+                    type: integer
+                    example: 5
+                  quantity:
+                    type: integer
+                    example: 3
+                  subtotal:
+                    type: number
+                    example: 75.00
+
+    delete:
+      tags:
+        - Cart
+      summary: Remove item from cart
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Removed
+
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: Get user's orders (paginated)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Paginated list of user's orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+                    example: 1
+                  limit:
+                    type: integer
+                    example: 10
+                  total:
+                    type: integer
+                    example: 5
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        order_id:
+                          type: integer
+                          example: 1
+                        total_amount:
+                          type: number
+                          example: 150.00
+                        status:
+                          type: string
+                          example: "pending"
+                        created_at:
+                          type: string
+                          format: date-time
+                          example: "2026-02-05T10:00:00Z"
+
+    post:
+      tags:
+        - Orders
+      summary: Create order from cart items (Client only)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                    example: 1
+                  user_id:
+                    type: integer
+                    example: 2
+                  total_amount:
+                    type: number
+                    example: 150.00
+                  status:
+                    type: string
+                    example: "pending"
+                  created_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T10:00:00Z"
+
+  /orders/{id}:
+    get:
+      tags:
+        - Orders
+      summary: Get order details and items
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Order details with items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                    example: 1
+                  user_id:
+                    type: integer
+                    example: 2
+                  total_amount:
+                    type: number
+                    example: 150.00
+                  status:
+                    type: string
+                    example: "pending"
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        product_id:
+                          type: integer
+                          example: 5
+                        product_name:
+                          type: string
+                          example: "Classic T-Shirt"
+                        quantity:
+                          type: integer
+                          example: 2
+                        price:
+                          type: number
+                          example: 25.00
+                  created_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T10:00:00Z"
+
+  /products/{id}/like:
+    post:
+      tags:
+        - Likes
+      summary: Like a product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Product liked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  like_id:
+                    type: integer
+                    example: 1
+                  product_id:
+                    type: integer
+                    example: 5
+                  user_id:
+                    type: integer
+                    example: 2
+                  created_at:
+                    type: string
+                    format: date-time
+                    example: "2026-02-05T10:00:00Z"
+
+  /auth/signup:
+    post:
+      tags:
+        - Auth
+      summary: Register new user (Manager or Client)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - first_name
+                - last_name
+                - email
+                - password
+                - role
+              properties:
+                first_name:
+                  type: string
+                  example: Oliver
+                last_name:
+                  type: string
+                  example: Mendoza
+                email:
+                  type: string
+                  format: email
+                  example: oliver@gmail.com
+                password:
+                  type: string
+                  minLength: 8
+                  example: password1
+                role:
+                  type: string
+                  enum: [MANAGER, CLIENT]
+                  example: CLIENT
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: integer
+                    example: 1
+                  first_name:
+                    type: string
+                    example: Oliver
+                  last_name:
+                    type: string
+                    example: Mendoza
+                  email:
+                    type: string
+                    example: oliver@gmail.com
+                  role:
+                    type: string
+                    example: CLIENT
+                  token:
+                    type: string
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        '422':
+          description: Validation error
+
+  /auth/signin:
+    post:
+      tags:
+        - Auth
+      summary: Login and get JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: diego@gmail.com
+                password:
+                  type: string
+                  example: password2
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: integer
+                    example: 2
+                  first_name:
+                    type: string
+                    example: Diego
+                  last_name:
+                    type: string
+                    example: Mendoza
+                  email:
+                    type: string
+                    example: diego@gmail.com
+                  role:
+                    type: string
+                    example: CLIENT
+                  token:
+                    type: string
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        '401':
+          description: Invalid email or password
+
+  /auth/forgot-password:
+    post:
+      tags:
+        - Auth
+      summary: Request password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: monica@gmail.com
+      responses:
+        '200':
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Password reset link has been sent to your email
+
+  /auth/reset-password:
+    post:
+      tags:
+        - Auth
+      summary: Reset password with token from email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+                - new_password
+              properties:
+                token:
+                  type: string
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                new_password:
+                  type: string
+                  minLength: 8
+                  example: password3
+      responses:
+        '200':
+          description: Password reset successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Password has been reset successfully
+        '422':
+          description: Validation error
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
